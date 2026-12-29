@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Скрипт вводного урока — Квантастика</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --surface:#ffffff; --surface-2:#f0f3fa;
+    --text:#14162b; --muted:#6a6f8a;
+    --accent:#5b4bff; --accent-2:#8a7bff; --accent-soft:#eeeaff;
+    --border:#e3e7f2;
+    --green:#16a34a; --green-soft:#e7f7ee;
+    --red:#dc2626; --red-soft:#fdecec; --red-border:#f3b6b6;
+    --yellow:#fff7db; --yellow-border:#f2dd8a;
+    --shadow:0 10px 30px rgba(20,22,43,.07);
+    --bg-grad:radial-gradient(circle at 20% -10%, #e9ecff 0%, #f5f7fb 55%);
+    --header-bg:rgba(255,255,255,.82);
+    --skip-dim:.55;
+  }
+  html[data-theme="dark"]{
+    --bg:#0f1020; --surface:#1a1c2e; --surface-2:#23263c;
+    --text:#e8eaf6; --muted:#8b90ab;
+    --accent:#8a7bff; --accent-2:#a89bff; --accent-soft:rgba(138,123,255,.16);
+    --border:#2a2d45;
+    --green:#4ade80; --green-soft:rgba(74,222,128,.14);
+    --red:#f87171; --red-soft:rgba(248,113,113,.12); --red-border:rgba(248,113,113,.35);
+    --yellow:rgba(250,204,21,.12); --yellow-border:rgba(250,204,21,.35);
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+    --bg-grad:radial-gradient(circle at 20% -10%, #1e2140 0%, #0f1020 55%);
+    --header-bg:rgba(26,28,46,.82);
+    --skip-dim:.45;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg-grad);
+    color:var(--text); line-height:1.55; min-height:100vh;
+    transition:background .25s, color .25s;
+  }
+  header{
+    position:sticky; top:0; z-index:30;
+    background:var(--header-bg);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+    box-shadow:0 6px 24px rgba(20,22,43,.06);
+    padding:14px 20px 12px;
+    transition:background .25s, border-color .25s;
+  }
+  .header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-badge{
+    width:38px;height:38px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;font-size:19px;
+    box-shadow:0 6px 16px rgba(91,75,255,.35);
+  }
+  .brand h1{
+    margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;
+    background:linear-gradient(90deg,var(--text),var(--accent));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand p{margin:0;font-size:11.5px;color:var(--muted);}
+  .header-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .header-actions button{
+    padding:8px 12px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);font-size:12.5px;
+    cursor:pointer;font-weight:500;transition:all .15s;
+  }
+  .header-actions button:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px);}
+  .theme-btn{
+    width:36px;height:36px;padding:0 !important;display:inline-flex;
+    align-items:center;justify-content:center;font-size:16px;
+  }
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{
+    font-size:11px;font-weight:600;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+  .field input,.field textarea{
+    width:100%;padding:9px 12px;border-radius:11px;
+    border:1px solid var(--border);background:var(--surface);
+    color:var(--text);font-size:13.5px;font-family:inherit;
+    outline:none;transition:border-color .15s, box-shadow .15s, background .25s, color .25s;resize:vertical;
+  }
+  .field textarea{min-height:38px;max-height:120px;}
+  .field input:focus,.field textarea:focus{
+    border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);
+  }
+  .field input::placeholder,.field textarea::placeholder{color:#a5a9c4;}
+  html[data-theme="dark"] .field input::placeholder,
+  html[data-theme="dark"] .field textarea::placeholder{color:#5d6180;}
+
+  main{max-width:920px;margin:0 auto;padding:18px 16px 100px;}
+
+  .notes-panel{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:14px;padding:12px 16px;margin-bottom:14px;
+    box-shadow:var(--shadow);
+    transition:background .25s, border-color .25s;
+  }
+  .notes-panel summary{
+    cursor:pointer;font-weight:700;font-size:14px;color:var(--text);
+    list-style:none;display:flex;align-items:center;gap:8px;
+  }
+  .notes-panel summary::-webkit-details-marker{display:none;}
+  .notes-panel summary::before{
+    content:"▸";display:inline-block;transition:transform .15s;color:var(--accent);
+  }
+  .notes-panel[open] summary::before{transform:rotate(90deg);}
+  .notes-hint{font-weight:400;font-size:12px;color:var(--muted);}
+  .notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;}
+  .notes-grid .field label{
+    font-size:11px;font-weight:600;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+  .field-hint{font-size:11.5px;color:#9aa0bc;line-height:1.4;margin-top:-2px;}
+  html[data-theme="dark"] .field-hint{color:#7a7fa0;}
+
+  .nav-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+  .nav-list button{
+    position:relative;min-width:38px;padding:7px 11px;border-radius:11px;
+    border:1px solid var(--border);background:var(--surface);color:var(--text);
+    font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;
+  }
+  .nav-list button:hover{border-color:var(--accent);color:var(--accent);}
+  .nav-list button.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(91,75,255,.3);
+  }
+  .nav-list button.done{background:var(--green-soft);border-color:var(--green);color:var(--green);}
+  .nav-list button.done.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+  }
+  .nav-list button.has-obj::after{
+    content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;
+    border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--surface);
+  }
+  .nav-list button.is-skip{
+    opacity:.5;border-style:dashed;background:transparent;color:var(--muted);
+  }
+  .nav-list button.is-skip:hover{opacity:.75;color:var(--muted);border-color:var(--muted);}
+  .nav-list button.is-skip.active{
+    opacity:.85;
+    background:linear-gradient(135deg,#9aa0bc,#b6b9d4);
+    color:#fff;border-color:transparent;border-style:dashed;
+    box-shadow:0 6px 16px rgba(120,125,160,.25);
+  }
+  html[data-theme="dark"] .nav-list button.is-skip.active{
+    background:linear-gradient(135deg,#4a4e6e,#5e6288);
+    box-shadow:0 6px 16px rgba(0,0,0,.3);
+  }
+
+  .legend{
+    display:flex;align-items:center;gap:14px;font-size:11.5px;
+    color:var(--muted);margin-bottom:12px;flex-wrap:wrap;
+  }
+  .legend span{display:flex;align-items:center;gap:5px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;}
+  .dot-skip{width:9px;height:9px;border-radius:3px;border:1px dashed var(--muted);background:transparent;display:inline-block;}
+
+  .progress{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;
+    font-size:12.5px;color:var(--muted);box-shadow:var(--shadow);
+    transition:background .25s, border-color .25s;
+  }
+  .progress-bar{flex:1;height:8px;background:var(--accent-soft);border-radius:99px;overflow:hidden;}
+  .progress-bar span{
+    display:block;height:100%;width:0;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    transition:width .3s ease;
+  }
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:20px;box-shadow:var(--shadow);min-height:120px;
+    transition:background .25s, border-color .25s, opacity .2s;
+  }
+  .card.is-skip{
+    opacity:var(--skip-dim);border-style:dashed;background:transparent;box-shadow:none;
+  }
+  .card.is-skip .editable{
+    background:transparent;border-left-style:dashed;border-left-color:var(--muted);
+  }
+  .card.is-skip .editable-q,.card.is-skip .editable-a{opacity:.85;}
+  .card.is-skip .obj-item{border-style:dashed;background:transparent;}
+  .card.is-skip .num{background:transparent;border:1px dashed var(--muted);color:var(--muted);}
+
+  .card-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .num{
+    flex:0 0 42px;height:42px;border-radius:12px;background:var(--accent-soft);
+    color:var(--accent);font-weight:800;display:flex;align-items:center;
+    justify-content:center;font-size:14px;
+  }
+  .card-title{font-weight:800;font-size:17px;letter-spacing:-.01em;}
+  .tag{
+    display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;
+    background:var(--green-soft);color:var(--green);margin-left:8px;font-weight:600;
+  }
+  .tag.skip{background:transparent;color:var(--muted);border:1px dashed var(--muted);}
+  .editable-wrap{position:relative;margin:10px 0;}
+  .edit-hint{
+    position:absolute;top:8px;right:10px;font-size:10.5px;color:var(--muted);
+    opacity:.55;pointer-events:none;transition:opacity .15s;
+  }
+  .editable-wrap:focus-within .edit-hint{opacity:0;}
+
+  .edit-reset{
+    position:absolute;
+    top:8px;
+    right:28px;
+    width:22px;
+    height:22px;
+    border-radius:6px;
+    border:1px solid var(--red-border);
+    background:var(--red-soft);
+    color:var(--red);
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    line-height:1;
+    transition:all .15s;
+    z-index:2;
+    font-family:inherit;
+  }
+  .edit-reset:hover{
+    background:var(--red);
+    color:#fff;
+  }
+  .editable-wrap:focus-within .edit-reset{
+    display:flex;
+  }
+
+  .editable{
+    background:var(--surface-2);
+    border:1px solid transparent;border-left:4px solid var(--accent);
+    border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.6;
+    white-space:pre-wrap;outline:none;cursor:text;
+    transition:background .15s, border-color .15s, box-shadow .15s;
+  }
+  .editable:hover{filter:brightness(.98);}
+  .editable:focus{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
+  .editable-why{background:transparent;border-left:none;padding:6px 4px;font-size:13px;color:var(--muted);}
+  .editable-why:hover{background:var(--surface-2);}
+  .editable-q{background:transparent;border-left:none;padding:2px 4px;font-weight:700;color:var(--red);font-size:13.5px;}
+  .editable-a{background:var(--surface);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:13px;}
+  .why-line{font-size:13px;color:var(--muted);margin:6px 0 0;}
+  .why-line b{color:var(--text);}
+  .note{background:var(--yellow);border:1px solid var(--yellow-border);padding:11px 13px;border-radius:12px;font-size:13px;margin:10px 0;}
+  .objections{margin-top:16px;border-top:1px dashed var(--red-border);padding-top:14px;}
+  .objections-title{
+    font-weight:800;font-size:14px;color:var(--red);
+    display:flex;align-items:center;gap:8px;margin-bottom:10px;
+  }
+  .badge{background:var(--red-soft);color:var(--red);font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700;}
+  .obj-item{background:var(--red-soft);border:1px solid var(--red-border);border-radius:14px;padding:12px;margin-bottom:10px;transition:box-shadow .3s;}
+  .obj-item.obj-highlight{box-shadow:0 0 0 3px var(--red);}
+  .check{
+    display:flex;align-items:center;gap:8px;margin-top:14px;
+    font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none;
+  }
+  .check input{width:17px;height:17px;accent-color:var(--green);}
+  .controls{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;}
+  .controls button{
+    padding:11px 18px;border-radius:12px;border:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;font-size:14px;cursor:pointer;font-weight:700;
+    box-shadow:0 6px 16px rgba(91,75,255,.3);
+    transition:transform .12s, opacity .15s;
+  }
+  .controls button:hover{transform:translateY(-1px);}
+  .controls button:active{transform:translateY(0);}
+  .controls button:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none;}
+  .controls .ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);font-weight:600;box-shadow:none;}
+  .footer-nav{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap;}
+  .footer-nav button{
+    padding:8px 13px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);font-size:13px;
+    cursor:pointer;font-weight:500;transition:all .15s;
+  }
+  .footer-nav button:hover{border-color:var(--accent);color:var(--accent);}
+
+  .obj-list-panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-top:24px;
+    box-shadow:var(--shadow);
+    transition:background .25s, border-color .25s;
+  }
+  .obj-list-panel h3{
+    margin:0 0 12px;
+    font-size:14px;
+    font-weight:800;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .obj-list-count{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:99px;
+    background:var(--red-soft);
+    color:var(--red);
+  }
+  .obj-list-sub{
+    font-size:11.5px;
+    font-weight:400;
+    color:var(--muted);
+  }
+  .obj-chips{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .obj-chip-wrap{
+    border:1px solid var(--red-border);
+    border-radius:12px;
+    overflow:hidden;
+    background:var(--red-soft);
+    transition:all .15s;
+  }
+  .obj-chip{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 12px;
+    background:transparent;
+    border:none;
+    color:var(--text);
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    text-align:left;
+    transition:background .15s;
+  }
+  .obj-chip:hover{background:rgba(0,0,0,.03);}
+  html[data-theme="dark"] .obj-chip:hover{background:rgba(255,255,255,.03);}
+  .obj-chip::before{
+    content:'▸';
+    color:var(--red);
+    font-size:12px;
+    flex:0 0 auto;
+    transition:transform .15s;
+    display:inline-block;
+  }
+  .obj-chip-wrap.open .obj-chip::before{transform:rotate(90deg);}
+  .obj-chip-q{
+    flex:1;
+    color:var(--red);
+    overflow:hidden;
+  }
+  .obj-chip-wrap:not(.open) .obj-chip-q{
+    white-space:nowrap;
+    text-overflow:ellipsis;
+  }
+  .obj-chip-wrap.open .obj-chip-q{
+    white-space:normal;
+    overflow:visible;
+  }
+  .obj-chip-wrap.open .obj-chip{align-items:flex-start;}
+  .obj-chip-slide{
+    flex:0 0 auto;
+    font-size:10.5px;
+    font-weight:700;
+    padding:2px 7px;
+    border-radius:99px;
+    background:var(--red);
+    color:#fff;
+    white-space:nowrap;
+  }
+  .obj-chip-panel{
+    display:none;
+    padding:12px 14px 14px;
+    background:var(--surface);
+    border-top:1px dashed var(--red-border);
+  }
+  .obj-chip-wrap.open .obj-chip-panel{display:block;}
+  .obj-chip-a{
+    font-size:13px;
+    line-height:1.55;
+    white-space:pre-wrap;
+    color:var(--text);
+    margin-bottom:10px;
+  }
+  .obj-chip-go{
+    padding:7px 13px;
+    border-radius:9px;
+    border:1px solid var(--accent);
+    background:var(--accent);
+    color:#fff;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:inherit;
+    transition:opacity .15s;
+  }
+  .obj-chip-go:hover{opacity:.88;}
+
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:18px;}
+  .error-box{
+    background:#ffe5e5;border:1px solid #ff9b9b;color:#a10000;
+    padding:12px 14px;border-radius:10px;margin:12px 0;font-size:13px;white-space:pre-wrap;
+  }
+  html[data-theme="dark"] .error-box{
+    background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.4);color:#fca5a5;
+  }
+  @media(max-width:700px){
+    .fields{grid-template-columns:1fr 1fr;}
+    .notes-grid{grid-template-columns:1fr;}
+    .card-title{font-size:15.5px;}
+    .editable{font-size:14px;}
+    .controls button{flex:1;}
+  }
+  @media(max-width:480px){
+    .fields{grid-template-columns:1fr;}
+    .brand h1{font-size:15px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-badge">🎬</div>
+      <div>
+        <h1>Скрипт вводного урока «Нейросети»</h1>
+        <p>Квантастика · живая речь · редактируемый скрипт · возражения</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeBtn" class="theme-btn" title="Переключить тему">🌙</button>
+      <button id="resetEdits">Сбросить все правки</button>
+      <button id="resetProgress">Сбросить прогресс</button>
+    </div>
+  </div>
+  <div class="fields">
+    <div class="field">
+      <label>Имя ребёнка</label>
+      <input id="childName" type="text" placeholder="например, Саша">
+    </div>
+    <div class="field">
+      <label>Имя родителя</label>
+      <input id="parentName" type="text" placeholder="например, Анна">
+    </div>
+  </div>
+</header>
+
+<main>
+  <details class="notes-panel" id="notesPanel">
+    <summary>📝 Заметки по уроку <span class="notes-hint">(кликните, чтобы открыть)</span></summary>
+    <div class="notes-grid">
+      <div class="field">
+        <label>Цели ребёнка</label>
+        <div class="field-hint">Что хочет создать или чему научиться — мечта, образ результата (своя игра, канал, стикерпак).</div>
+        <textarea id="noteGoalChild" rows="2" placeholder="Например: хочет сделать свою игру про динозавров"></textarea>
+      </div>
+      <div class="field">
+        <label>Цели родителя</label>
+        <div class="field-hint">Куда смотрит родитель: вуз, профессия, бюджет, польза вместо телефона.</div>
+        <textarea id="noteGoalParent" rows="2" placeholder="Например: поступление на бюджет, профессия в IT"></textarea>
+      </div>
+      <div class="field">
+        <label>Боли и страхи</label>
+        <div class="field-hint">Что беспокоит родителя и ребёнка — телефон, неусидчивость, «бросит кружок», оценки.</div>
+        <textarea id="notePains" rows="2" placeholder="Например: сидит в телефоне, бросал кружки"></textarea>
+      </div>
+      <div class="field">
+        <label>Что зацепило ребёнка</label>
+        <div class="field-hint">Любимые игры и проекты + конкретный момент урока, когда загорелись глаза.</div>
+        <textarea id="noteHooks" rows="2" placeholder="Например: понравилось генерировать персонажа за минуту"></textarea>
+      </div>
+      <div class="field">
+        <label>Важные детали</label>
+        <div class="field-hint">Класс, школа, особенности, кто ещё в семье принимает решение, бюджет, канал связи.</div>
+        <textarea id="noteDetails" rows="2" placeholder="Например: 6 класс, решение принимает папа"></textarea>
+      </div>
+    </div>
+  </details>
+
+  <div class="nav-list" id="navList"></div>
+
+  <div class="legend">
+    <span><i class="dot"></i> есть возражения</span>
+    <span><i class="dot-skip"></i> пропуск</span>
+    <span>✎ кликните по тексту, чтобы отредактировать</span>
+    <span>↺ сбросить правку блока</span>
+  </div>
+
+  <div class="progress">
+    <span>Пройдено:</span>
+    <div class="progress-bar"><span id="bar"></span></div>
+    <span id="count">0 / 0</span>
+  </div>
+
+  <div class="card" id="card"></div>
+  <div id="errorBox"></div>
+
+  <div class="controls">
+    <button id="prevBtn" class="ghost">← Назад</button>
+    <button id="nextBtn">Вперёд →</button>
+  </div>
+
+  <div class="footer-nav">
+    <button id="firstBtn">⏮ В начало</button>
+    <button id="lastBtn">В конец ⏭</button>
+  </div>
+
+  <div class="obj-list-panel">
+    <h3>📚 Все возражения <span class="obj-list-count" id="objCount">0</span> <span class="obj-list-sub">— нажмите на любое, чтобы раскрыть ответ</span></h3>
+    <div class="obj-chips" id="objChips"></div>
+  </div>
+</main>
+
+<footer>Мини-шпаргалка · работает офлайн · правки, имена, заметки и тема сохраняются в браузере</footer>
+
+<script>
+window.onerror = function(msg, src, line, col){
+  var box = document.getElementById('errorBox');
+  if(box){
+    box.innerHTML = '<div class="error-box">Ошибка JS: ' + msg + '\nСтрока: ' + line + ', колонка: ' + col + '</div>';
+  }
+};
+
+var store = {
+  get: function(key, fallback){
+    try {
+      var v = window.localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch(e){ return fallback; }
+  },
+  set: function(key, val){
+    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+  },
+  remove: function(key){
+    try { window.localStorage.removeItem(key); } catch(e){}
+  }
+};
+
+try {
+  /* ---------- ТЕМА (АВТО по МСК + ручной выбор) ---------- */
+  var themeBtn = document.getElementById('themeBtn');
+
+  function getMoscowHour(){
+    var now = new Date();
+    var utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    var msk = new Date(utc + 3 * 3600000);
+    return msk.getHours();
+  }
+
+  function resolveTheme(){
+    var mode = store.get('kv_theme_mode', 'auto');
+    if(mode === 'light' || mode === 'dark') return mode;
+    var h = getMoscowHour();
+    return (h >= 8 && h < 18) ? 'light' : 'dark';
+  }
+
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+  }
+
+  function updateThemeBtn(){
+    var mode = store.get('kv_theme_mode', 'auto');
+    if(mode === 'light'){
+      themeBtn.textContent = '☀️';
+      themeBtn.title = 'Светлая тема (ручной выбор). Клик — тёмная';
+    } else if(mode === 'dark'){
+      themeBtn.textContent = '🌙';
+      themeBtn.title = 'Тёмная тема (ручной выбор). Клик — авто';
+    } else {
+      var t = resolveTheme();
+      themeBtn.textContent = t === 'dark' ? '🌙' : '☀️';
+      themeBtn.title = 'Авто по МСК: ' +
+        (t === 'dark' ? 'тёмная (18:00–08:00)' : 'светлая (08:00–18:00)') +
+        '. Клик — светлая';
+    }
+  }
+
+  (function(){
+    var oldTheme = store.get('kv_theme', null);
+    if(oldTheme === 'light' || oldTheme === 'dark'){
+      if(store.get('kv_theme_mode', null) === null){
+        store.set('kv_theme_mode', oldTheme);
+      }
+      store.remove('kv_theme');
+    }
+  })();
+
+  applyTheme(resolveTheme());
+  updateThemeBtn();
+
+  themeBtn.addEventListener('click', function(){
+    var mode = store.get('kv_theme_mode', 'auto');
+    var next;
+    if(mode === 'auto') next = 'light';
+    else if(mode === 'light') next = 'dark';
+    else next = 'auto';
+    store.set('kv_theme_mode', next);
+    applyTheme(resolveTheme());
+    updateThemeBtn();
+  });
+
+  setInterval(function(){
+    if(store.get('kv_theme_mode', 'auto') === 'auto'){
+      var t = resolveTheme();
+      if(document.documentElement.getAttribute('data-theme') !== t){
+        applyTheme(t);
+        updateThemeBtn();
+      }
+    }
+  }, 60000);
+
+  /* ---------- ДАННЫЕ ---------- */
+  var data = [
+    { num:"0", title:"Знакомство + смол-ток",
+      script:"— Здравствуйте! Рад вас видеть.\n— Давайте знакомиться. Меня зовут Дмитрий, я преподаватель программирования и нейросетей. Люблю работать с сайтами, создавать интересные проекты и объяснять сложные вещи простыми словами. Нравится помогать детям учиться, развиваться и уверенно делать первые шаги в программировании.\n— [Родителю] Подскажите, как вас зовут? [пауза] Очень приятно, [Имя родителя]!\n— [Ребёнку] А тебя как зовут? [пауза] Очень приятно, [имя]!\n— [Родителю] Спасибо, что вы рядом — сегодня это правда важно. Мы будем вместе смотреть, как [имя] работает, и в конце я отвечу на все ваши вопросы.\n— Сегодня я в основном работаю с [имя], но если у вас появятся вопросы — задавайте в любой момент, не ждите конца. Договорились?\n— [Ребёнку, смол-ток] Слушай, [имя], а ты любишь играть в игры? А в какие? О, круто! А ты знал, что многие игры, в которые ты играешь, делаются с помощью нейросетей? Сегодня мы с тобой это попробуем.",
+      why:"Снять барьер, показать уважение родителю с первой секунды, убедиться, что он рядом, и вовлечь ребёнка. Родитель должен почувствовать: его видят, слышат и ценят." },
+    { num:"1", title:"Добро пожаловать на вводный урок",
+      script:"— Итак, мы начинаем. Сегодня у нас не обычный урок, а небольшое приключение. Мы не просто попрактикуемся в программировании, а заглянем в будущее — попробуем, как нейросети могут усиливать твои проекты и ускорять разработку. Заодно посмотрим, как тебе такой формат.",
+      why:"Обозначить, что это не контрольная, а живое интересное общение." },
+    { num:"2", title:"Квантастика — федеральная сеть школ",
+      script:"— Буквально пара слов о нас. «Квантастика» — федеральная сеть школ программирования. Наша команда имеет опыт запуска онлайн-школы под брендом «КодКласс», который входит в холдинг VK. Мы сертифицированы в МГПУ, работаем по ФГОС. Более 140 школ по всей России, более 8000 учеников, провели более 200 000 уроков. Средний балл наших учеников — 4,56.\n— Мы резидент инновационного центра «Сколково». У нас есть образовательная лицензия № Л035-01298-77/02560522 — это гарантия качества услуги по нормам и правилам, установленным законодательством РФ.\n— [Родителю] Для вас как для родителя это важно? [пауза, дать кивнуть]",
+      why:"Вызвать доверие у родителя. Ребёнку — показать, что это серьёзно." },
+    { num:"3", title:"Что будет сегодня? (5 шагов)",
+      script:"— Давайте я сразу скажу, что будет происходить, чтобы никто не переживал.\n— Шаг 1. Познакомимся с нейросетью DeepSeek.\n— Шаг 2. Узнаем, как использовать нейросети в программировании.\n— Шаг 3. Создадим проект — прямо здесь, своими руками.\n— Шаг 4. Я помогу с выбором варианта оплаты, если вам подойдёт обучение.\n— Шаг 5. Отвечу на все ваши вопросы.\n— [Родителю] Такой план подходит? [кивок] Отлично.",
+      why:"Прозрачность снижает тревогу. Проговариваем практику, диагностику и разговор про обучение открыто." },
+    { num:"4", title:"Перспективы нейросетей → выясняем потребности",
+      script:"— Смотри, [имя], ИИ — это инструмент, который умеет писать, рисовать, анализировать и делать рутину. Но сам по себе он не работает. Важно уметь ставить задачу. Этому мы и учим.\n— [Родителю] И вот что это даёт: школа — успеваемость и логика, будущее — вуз и профессия, хобби — полезное время в гаджетах.\n\n— А теперь мне важно понять, что интересно именно вам. [Имя родителя], я задам пару вопросов [имя], а потом — вам, хорошо?\n\n▶ ВОПРОСЫ РЕБЁНКУ (главные):\n1. Чем ты увлекаешься в свободное время?\n2. В какие игры играешь? Топ-3?\n3. Ты сам просился на программирование или мама записала?\n4. [если время] Если бы мог создать что угодно — что бы это было?\n\n▶ ВОПРОСЫ РОДИТЕЛЮ (главные):\n1. Что для вас важно в обучении?\n2. Что беспокоит сейчас? (телефон, успеваемость, «не может найти себя»)\n3. Кем видите ребёнка в будущем?\n4. [если время] Почему выбрали именно нас?\n\n▶ СОЛОМКА: РЕБЁНОК СКАЗАЛ X → ГОВОРИШЬ Y:\n• Игры → «Круто. А задумывался, сколько времени разработчики тратят на персонажа? Скоро покажу, как это ускорить в разы».\n• Рисование/дизайн → «Сейчас в геймдеве нейросети рисуют концепты за минуты. Ты слышал?»\n• Сложности в проектах → «Иногда большой проект кажется неподъёмным. А что, если рутину возьмёт ИИ, а ты — только креатив?»\n• Молчит → «Ничего страшного, давай я расскажу, что обычно нравится ребятам твоего возраста. Может, что-то откликнется».\n\n▶ СОЛОМКА: РОДИТЕЛЬ СКАЗАЛ X → ГОВОРИШЬ Y:\n• «Хотим подтянуть учёбу» → «Логика, алгоритмы, структура — это как раз то, что помогает и в математике, и в ЕГЭ».\n• «Сидит в телефоне» → «А что, если это время превратить в полезное? Мы учим не играть, а создавать».\n• «Не знаем, кем будет» → «Вот и попробуем разные направления — от игр до ИИ, чтобы он сам понял, что цепляет».\n• «Это что, игрушки?» → «Смотрите: рынок труда меняется стремительно. Работодатели уже ищут не просто программистов, а тех, кто умеет работать с ИИ. Это как 20 лет назад — искали тех, кто владеет компьютером, а не только ручкой и бумагой. Если готовим к реальной профессии — игнорировать ИИ уже нельзя».\n• «Он же не будет программистом» → «Нейросети — это не про «халяву», а про усиление интеллекта. Ребёнок учится ставить задачи, критически мыслить, отсеивать лишнее. Эти навыки востребованы в любой профессии».\n\n▶ В ЗАМЕТКИ ПОСЛЕ СЛАЙДА:\n• Цели ребёнка (мечта — конкретная: «канал про Minecraft», а не «научусь программировать»)\n• Цели родителя (вуз, профессия, польза)\n• Боли и страхи\n• Что зацепило ребёнка\n\n▶ ПЕРЕХОД К ПРАКТИКЕ:\n— Отлично, я услышал, что [мечта ребёнка] и что [цель родителя]. Сейчас мы с тобой попробуем первый шаг — прямо здесь, за 15 минут. Поехали?\n\n▶ ЧЕГО НЕ ДЕЛАТЬ:\n• Не допрашивать: 2–3 вопроса, не больше.\n• Не продавать на этом этапе: ты просто узнаёшь.\n• Не оценивать: «ой, это скучно» или «ой, это сложно» — нельзя.",
+      why:"Ключевой этап. Собираем топливо для всего урока: мечту ребёнка, цель родителя, боли и якоря. Всё, что узнаешь здесь, используется на слайдах 7, 25 и 29.",
+      note:"После этого слайда в заметках должно быть заполнено: Цели ребёнка, Цели родителя, Боли и страхи, Что зацепило ребёнка. Если поле пустое — значит, вопрос не задан." },
+    { num:"5", title:"Практика",
+      script:"— Сейчас мы с тобой создадим проект. Смотри: раньше, чтобы нарисовать такого персонажа, художник сидел бы неделю. А сейчас мы пишем промт — и нейросеть выдаёт нам 10 вариантов за минуту.\n— Видишь, как быстро сгенерировался код? Это не магия — нейросеть проанализировала миллионы примеров и предлагает рабочий вариант. Нам остаётся только докрутить под свою идею.\n— Обрати внимание: нейросеть сделала основу, но без твоих правок игра была бы скучной. ИИ — это инструмент, а автор — ты.\n— [После практики] Ну что, [имя], как тебе? Ух ты, я сделал игру за 15 минут! Круто же?",
+      why:"Доказать, что мечта достижима. Ребёнок на своём опыте видит, что с нейросетями сложное делается легко и быстро." },
+    { num:"6", title:"Пропускаем", skip:true,
+      script:"— [Не показываем. Переходим сразу к слайду 7.]",
+      why:"Пропуск по решению." },
+    { num:"7", title:"Обобщим цели (Junior → Middle → High)",
+      script:"— Давайте обобщим цели. [Ребёнку] Помнишь, ты рассказывал, что хочешь [мечта — канал/игра/стикерпак]? Так вот, с помощью таких навыков, как сегодня, ты сможешь делать контент для него в разы быстрее и качественнее.\n— [Родителю] Если вы говорили про поступление в вуз и престижную профессию — это инвестиции в будущее. Если про пользу вместо бездумного сидения в телефоне — это трансформация экранного времени в развитие.\n— Смотри: Junior → Middle → High. Сегодня [имя] сделал первый шаг на уровне Junior. Через курс он станет «создателем», который умеет использовать ИИ как рабочий инструмент.\n— [Ребёнку] Хочешь так же, но ещё круче?",
+      why:"Вернуться к целям с диагностики и показать путь роста.",
+      objections:[
+        { q:"Нужно поговорить с ребёнком",
+          a:"Присоединение: Да, конечно, это очень важно.\nУточнение: Хотите узнать, действительно ли [имя] понравился сегодняшний урок? Это единственное, что вас сейчас останавливает от покупки?\nАргументация: Давайте спросим у [имя]. Мне ведь тоже очень важно знать, что наш формат понравился и что хочется заниматься и дальше в нашей школе.\n[Имя], скажи нам, интересно ли сегодня было? Ты бы хотел(а), чтобы так проходило каждое твоё занятие по программированию? Готов(а) учиться у нас?\n(Если ребёнок не говорит открыто — предложи клиенту выключить камеру и микрофон, чтобы обсудить индивидуально 5 минут.)\nПризыв: Давайте тогда поддержим интерес ребёнка и оплатим обучение по цене со скидкой!" },
+        { q:"Ребёнок может передумать / бросить заниматься",
+          a:"Присоединение: Понимаю Вас.\nУточнение: Уже был подобный опыт? (что ребёнок бросал кружки) Как думаете, почему [имя] бросал(а) кружки/секции? А давайте узнаем у [имя]. [Имя], расскажи, пожалуйста, почему ты бросал(а) кружки?\nАргументация: [Имя родителя], мы сейчас узнали, что [имя] бросал(а) кружки потому, что ей не нравилось ___, в нашей школе такого не будет, потому что ___ (рассказываем о плюсах, которых не было в кружках ребёнка). Так же дети часто бросают дела из-за того, что им не интересно или нет цели — сегодня мы убедились, что [имя] интересно заниматься программированием и поставили крутые цели, ради которых [имя] точно будет учиться.\n(Можно спросить у ребёнка точно ли он(а) будет заниматься.)\nПризыв: Давайте тогда не будем терять время, поддержим интерес ребёнка и начнём добиваться поставленных целей!" },
+        { q:"Ребёнок занимается во многих кружках, большая загрузка и нет времени и сил",
+          a:"Присоединение: Понимаю, важно не перегружать ребёнка.\nУточнение: А как Вы думаете, сколько времени нужно уделять программированию, чтобы постепенно двигаться к цели? Готовы выделить 1 час в неделю на занятия?\nАргументация: Всегда будет фактор, который будет предвещать «совсем неподходящее время для программирования», и так его изучение будет откладываться всё дальше и дальше, а другие дети уже будут идти вперёд. Вы же сами говорили, что нужно не только в игры играть за компьютером. Вспоминаем цели родителя и ребёнка.\nИли: Вы знаете, что занимаясь всего 1 раз в неделю по 90 минут и немного времени на домашнюю работу, Вы будете тратить всего 1,5 часа в неделю на обучение, которое в дальнейшем поможет Вашему ребёнку реализоваться / осуществить мечту / найти высокооплачиваемую работу, не испытывать дискомфорта в школе и при сдаче экзаменов, которые предстоят?\nИли: Действительно важно развивать ребёнка и не перегружать. Как раз наши занятия в этом помогут — вы сможете сами выбрать график, уроки проходят 1 раз в неделю по 90 минут. Поэтому [имя] сможет совмещать с другими кружками и не уставать.\nПризыв: Так давайте начнём планировать время с пользой и продвигаться к цели, чтобы уже к завершению обучения Вы смогли увидеть, как Ваш ребёнок может _____ (приведите результат обучения исходя из кейса)." }
+      ] },
+    { num:"8", title:"План правительства РФ по внедрению ИИ (упрощённо)",
+      script:"— А теперь — почему это важно не только для нас. Государство уже поставило задачу внедрять искусственный интеллект по всей стране — в производстве, логистике, энергетике, управлении и образовании. К 2030 году ИИ должен работать во всех этих сферах. Значит, специалисты, которые умеют с ним обращаться, будут нужны на государственном уровне.\n— [Родителю] Мы готовим ребёнка к профессии, которая точно будет востребована.",
+      why:"Показать масштаб — это не мода, а стратегия страны. Без цифр и фамилий." },
+    { num:"9", title:"На 2040 год до 80% профессий связаны с ИИ (упрощённо)",
+      script:"— И вот ещё цифра: к 2040 году до 80% профессий будут связаны с искусственным интеллектом. Это значит, что почти любая работа будет требовать умения работать с ИИ. И чем раньше ребёнок это освоит, тем увереннее он будет себя чувствовать.\n— [Родителю] Это не абстрактные цифры — это курс страны на цифровизацию. И ваш ребёнок может быть в этом на передовой.",
+      why:"Одна цифра + вывод. Без перегруза показателями." },
+    { num:"10", title:"Перспективы изучения ИИ (упрощённо)",
+      script:"— Смотри, что это даёт: можно стать независимым разработчиком, участвовать в стартапах, работать на фрилансе, создать свой бизнес или быть лидером в технологическом сообществе. И всё это — за счёт раннего старта.\n— [Ребёнку] Представляешь, ты сможешь в одиночку создавать вещи, которые раньше делали команды из 10 человек. Какая у тебя будет суперсила?\n— [Родителю] Это не просто «кружок» — это инвестиция в конкретные навыки под конкретную цель.",
+      why:"Показать конкретные карьерные и жизненные треки." },
+    { num:"11–12", title:"Пропускаем", skip:true,
+      script:"— [Переходим сразу к слайду 13.]",
+      why:"Пропуск по решению." },
+    { num:"13", title:"Сотрудничество с ведущими вузами",
+      script:"— И важный момент: мы сотрудничаем с ведущими вузами страны. Это не просто партнёрство для галочки. Мы помогаем ребятам с олимпиадами — регистрируем, поддерживаем, объясняем, как всё устроено. А наши курсы повышают общий балл ЕГЭ — за счёт того, что ребёнок лучше понимает логику, алгоритмы, структуру. А значит, у него больше шансов поступить на бюджетной основе. И это прямая экономия семейного бюджета.\n— [Родителю] Для вас это важно — чтобы ребёнок мог поступить на бюджет?",
+      why:"Показать практическую выгоду: олимпиады, балл ЕГЭ, бюджет, экономия.",
+      objections:[
+        { q:"Мы не готовы потратить такую сумму на ребёнка, он же не программистом будет в будущем работать",
+          a:"Присоединение: Я Вас услышал(а).\nУточнение: Как думаете, программирование понадобится вашему ребёнку в той профессии, которая нравится больше всего сейчас? Что самое страшное случится, если Ваш ребёнок всё-таки начнёт заниматься? Или: Почему Вы так думаете? [Имя], а кем бы хотел стать?\nАргументация: В любом случае, я думаю, он, как и Вы в своё время, сам решит, кем он будет работать. И если он будет владеть программированием, то ему будет открыт весь мир! Вы только представьте, как много возможностей перед ним откроется и насколько он будет благодарен в первую очередь Вам, что помогли ему освоить язык программирования, не пожалели денег и сил на это! Вам всё это вернётся счастливой улыбкой, когда Вы поймёте, каких вершин достиг Ваш ребёнок благодаря тому, что владеет программированием — и не важно, кем он решит стать и где будет жить.\nПризыв: Готовы продолжить обучение и получить актуальное образование?" }
+      ] },
+    { num:"14", title:"[уточни формулировку слайда]",
+      script:"— [Коротко опиши, что на слайде. Если это продолжение про вузы/перспективы — свяжи с предыдущим: «Это ещё один аргумент, почему мы начинаем именно сейчас».]",
+      why:"Подставить после уточнения." },
+    { num:"15", title:"Программа: блок 1",
+      script:"— Первый блок — база. Здесь [имя] разберётся, как всё устроено, и сделает первый мини-проект. Помнишь, ты хотел [мечта]? Это старт.\n— [Родителю] Это фундамент, на котором держится всё остальное.",
+      why:"Показать первый шаг к мечте — база и первый результат.",
+      note:"Подставь название и содержание блока 1 из презентации." },
+    { num:"16", title:"Программа: блок 2",
+      script:"— Второй блок — практика. Здесь ребёнок уже делает то, что можно показать: [что делает]. Это то, что помогает [цель родителя].\n— [Родителю] Видите, как блок закрывает вашу задачу?",
+      why:"Связать блок 2 с целью родителя.",
+      note:"Подставь название и содержание блока 2 из презентации." },
+    { num:"17", title:"Программа: блок 3",
+      script:"— Третий блок — про [интерес ребёнка]. Здесь он учится [что делает] — и это уже уровень, с которым можно идти в реальные проекты.\n— [Ребёнку] Ты сможешь делать [что-то практическое] сам.",
+      why:"Связать блок 3 с интересом ребёнка.",
+      note:"Подставь название и содержание блока 3 из презентации." },
+    { num:"18", title:"Программа: блок 4",
+      script:"— Четвёртый блок — финальный. На выходе — готовый проект, который можно показать друзьям и родителям.\n— [Родителю] Это конкретный результат, а не просто «прошёл курс».",
+      why:"Показать финальный результат — проект, который можно предъявить.",
+      note:"Подставь название и содержание блока 4 из презентации." },
+    { num:"19", title:"Мастер-классы (блогеры и стримеры)",
+      script:"— Кроме основных занятий, у нас есть мастер-классы. Это отдельные встречи, куда мы приглашаем известных блогеров и стримеров — например, Влада А4. Мы сотрудничаем с Яндексом, VK, с блогерами и стримерами. Это не просто «посмотреть видео» — это живое общение, где ребята видят, как известные люди работают с контентом, задают вопросы, вдохновляются.\n— Проходит это раз в неделю. Можно смотреть на платформе или вживую — но на живую встречу лучше записаться заранее, потому что места ограничены.\n— [Ребёнку] Тебе было бы интересно попасть на такую встречу?",
+      why:"Показать, что обучение — это не только уроки, но и живые встречи с кумирами.",
+      objections:[
+        { q:"Мне нужно подумать",
+          a:"Присоединение: Действительно, нужно принять взвешенное решение.\nУточнение: Что именно смущает? Или: А что именно мешает сейчас принять решение? Или: Часто слышу эту фразу, и всегда она означает одно — что Вас что-то не устроило. Давайте разбираться вместе: не устроила цена или качество?\nАргументация: Здорово, что решились пройти вводное занятие. Вы рассказали о своих впечатлениях после нашего урока. Вам и [имя] всё понравилось сегодня — это замечательно. Мы определили цели для изучения [название курса] в начале нашего занятия и те сложности, которые возникают на данный момент. Любой пакет из представленных позволяет устранить множество сложностей и двигаться вперёд — даже за [выбранный пакет] можно уже успеть _____ (перечисляем новые умения, которые сейчас вызывают сложности).\nПризыв: Тогда давайте я помогу вам оплатить, и вы уже начнёте получать свои первые результаты!" },
+        { q:"Мне нужно посоветоваться с мужем / женой / бабушкой",
+          a:"Присоединение: Понимаю, принимая важные решения, нужно заручиться поддержкой близких.\nУточнение: А что именно вы бы хотели обсудить? А как вы сами относитесь к … (то, о чём хочет посоветоваться)? Или: А Ваш муж/жена/бабушка программированием тоже занималась? (ведём к тому, что люди, которые сами не занимались программированием и его не учили, вряд ли могут посоветовать — они к нам по сути за экспертным советом приходят). Или: А у вас уже были ситуации, когда нужно было посоветоваться с мужем насчёт какой-то покупки? Муж вас поддержал?\nАргументация: В любом случае муж/жена/бабушка будет принимать решение исходя из ваших слов. Если вам понравилось и ребёнку тоже — давайте обрадуем папу новым обучением в актуальной сфере. Или: Сможете поговорить с мужем и обсудить, какой пакет выбрать прямо сейчас? Ведь скидку я смогу задействовать только пока вы со мной, а экономия XXXXр (рассчитайте экономию целевого пакета при покупке со скидкой) не будет лишней, согласны? Или (если не поддержал): Понял(а), а вам-то самой как обучение? Смотрите, если вам нравится обучение, давайте сейчас не будем упускать такую возможность, а муж, когда увидит процесс и результаты обучения, сможет убедиться, что вы самостоятельно приняли верное решение.\nПризыв: Отлично! Тогда давайте я помогу оплатить, и вы уже начнёте получать свои первые результаты." },
+        { q:"Нужно сравнить",
+          a:"Присоединение: Здорово, что Вы подходите к выбору места обучения ребёнка так серьёзно!\nУточнение: Скажите, по каким критериям вы выбираете школу для обучения? А мы подходим под Ваши критерии?\nАргументация: Кроме всего, что Вы сейчас перечислили, в нашей школе есть… (перечисляем преимущества школы), важно ли это для Вас?\nПризыв: Чтобы сравнить, надо в любом случае попробовать, согласны? Я предлагаю Вам сравнивать предметно. Давайте определяться с вариантом оплаты и пробовать!" }
+      ] },
+    { num:"20", title:"Экосистема школы (заставка)",
+      script:"— Смотри, [имя], вот что такое экосистема школы. Это не просто уроки — это целый мир, где ты не один. Здесь есть ребята, которые так же, как и ты, увлекаются программированием и нейросетями. Вы будете общаться, помогать друг другу, вместе делать проекты и участвовать в конкурсах.\n— [Родителю] Для вас это тоже важно: ребёнок попадает в окружение увлечённых сверстников. Это влияет и на мотивацию, и на кругозор, и на то, с кем он общается.\n— [Ребёнку] Тебе было бы интересно оказаться в такой команде?",
+      why:"Показать, что школа — это сообщество, а не просто уроки.",
+      objections:[
+        { q:"Хотим офлайн",
+          a:"Присоединение: Понял(а) Вас.\nУточнение: Какие именно отличия для Вас кажутся значимыми? Или: Понравилось ли наше сегодняшнее занятие? [Имя], тебе было интересно сегодня? Было что-то новое для тебя? Или: Какие преимущества видите в онлайн-формате? Или: Вы считаете онлайн-формат неэффективным для ребёнка на данный момент? Почему?\nАргументация: Онлайн-формат уже не новый, много лет в нашей школе дети достигают высоких результатов в олимпиадах, на экзаменах, уверенно чувствуют себя за компьютером. Даже сегодня за 15 минут мы успели с [имя] освоить работу в программе [название программы]. [Имя] сказал(а), что ему понравилось сегодня заниматься. Предлагаю хотя бы начать и посмотреть, насколько это будет эффективно своими глазами, ну а мы в этом не сомневаемся.\nИли: На самом деле, у онлайн-формата море преимуществ: экономия времени и денег на проезд, занятия проходят из удобного для вас места, можно не беспокоиться, добрался ли ребёнок до школы, потому что учится он прямо из дома, и Вы (имя родителя) можете заниматься своими делами, а не возить [имя] на занятия.\nПризыв: Если согласны со мной и всё устраивает с финансовой точки зрения, давайте помогу зачислить вашего ребёнка уже сейчас на занятия." }
+      ] },
+    { num:"21", title:"Экосистема школы (элементы)",
+      script:"— Давайте я расскажу, что именно входит в эту экосистему — и что из этого важно для вас.\n— Занятия в группах 7–10 человек. Это не поток на 30 человек, где учитель не видит каждого. В маленькой группе я вижу, как работает каждый, и могу подстроиться. Плюс для каждого ученика — индивидуальный план развития.\n— 80% всего занятия — практика. Мы не сидим и не слушаем лекции. Ребёнок большую часть времени делает своими руками — а это и есть самый быстрый способ научиться.\n— Обратная связь после каждого урока. [Родителю] Вы не остаётесь в неведении: после каждого занятия вы понимаете, что получилось, где были сложности, что дальше. Это прозрачность — вы всегда видите, куда движется ребёнок.\n— Д/З и видеоролики с заданиями на собственной платформе. Всё в одном месте: задания, видео, прогресс. Не нужно ничего искать по чатам и ссылкам. [Родителю] Это удобно и для вас — вы всегда можете посмотреть, что задано.\n— Проектная работа. Ребёнок не просто «проходит темы», а собирает реальные проекты. Это то, что остаётся с ним и что можно показать.\n— Сертификат об окончании обучения. Это документ, который подтверждает, что ребёнок прошёл путь и овладел навыками. [Родителю] Это важно для портфолио и для будущего поступления.\n— [Родителю] Скажите, что из этого для вас самое важное? [пауза — дать ответить, зафиксировать]",
+      why:"Проговорить не только «что есть», но и «почему это важно родителю»: маленькие группы, практика, обратная связь, удобная платформа, проекты, сертификат." },
+    { num:"22", title:"Портфолио 40+ проектов + стажировки",
+      script:"— А теперь — то, что ребёнок получает на выходе. Это портфолио из 40+ проектов. Смотри, какие инструменты и технологии он освоит: Unity, Unreal Engine, Blender, Scratch, HTML, CSS, JavaScript, Roblox Studio, Minecraft, C и другие. Это не «мы поигрались в программирование» — это реальный набор инструментов, с которыми работают в индустрии.\n— [Ребёнку] Ты сможешь показать своим друзьям, что ты сам сделал — и не один проект, а целых 40+.\n— [Родителю] Это конкретный результат, который можно увидеть и предъявить.\n— И вот ещё что важно: это первый шаг в профессию. У нас есть стажировки в Яндексе и VK — Young and Yandex и стажировка в VK. Ребёнок может попробовать себя в реальных задачах, а не в учебных. Это опыт, который не купишь за деньги, и строчка, которая выделяет его среди сверстников.\n— [Родителю] Для вас это важно — чтобы ребёнок уже в школе попробовал, как работают настоящие IT-компании?",
+      why:"Показать измеримый результат (40+ проектов, конкретные инструменты) и дополнительную ценность (стажировки в Яндексе и VK).",
+      objections:[
+        { q:"Он и так хорошо с репетитором занимается",
+          a:"Присоединение: Это прекрасно.\nУточнение: Расскажите, пожалуйста, как проходят занятия. Сколько занятие длится? Репетитор, наверно, приходит домой заниматься? Почему тогда решили записаться на наш вводный урок? Или: То есть занятия с репетитором нравятся? А сегодня понравилось заниматься в нашей школе? Что понравилось больше всего?\nАргументация: Это очень здорово, что нравятся занятия с вашим преподавателем. Как считаете, можно было бы достичь больших результатов, занимаясь в нашей школе? [Имя] сказал(а), что всё понравилось, и мы с Вами ознакомились со всеми нашими условиями и преимуществами. Школа гарантирует знание определённого уровня за определённое количество времени. К сожалению, отдельный преподаватель не всегда такие гарантии может предоставить.\nПризыв: Давайте начнём заниматься, и вы убедитесь, что приняли верное решение." }
+      ] },
+    { num:"23", title:"Наши стажеры — в ведущих IT-компаниях",
+      script:"— И вот подтверждение: наши стажеры — в ведущих IT-компаниях нашей страны. Мы сотрудничаем с компаниями разного масштаба — от крупных IT-игроков до перспективных стартапов. Когда наступает время стажировки, мы подбираем для каждого ученика уникальную возможность среди наших партнёров и направляем туда, где сейчас есть подходящие места. Стажеры получают возможность попробовать себя в рабочих процессах, познакомиться с индустрией изнутри и получить сильное портфолио.\n— [Ребёнку] Твой первый шаг в айти начинается в Квантастике. Представляешь?\n— [Родителю] Это не абстрактные обещания — это реальные партнёры и реальные стажировки. Ребёнок выходит из курса не с «корочкой», а с опытом и портфолио, которое можно показать.",
+      why:"Показать, что стажировки — это не слова, а система: партнёры, подбор, реальные процессы, сильное портфолио." },
+    { num:"24", title:"Система поощрения: код-коины",
+      script:"— И ещё одна классная штука: у нас в школе не ставят оценки. Вместо оценок — код-коины. Их дают за всё: пришёл на урок, выполнил задание, помог другому, сделал проект. Это внутренняя валюта, которую можно тратить на что-то полезное — [уточни, на что тратят: мерч, дополнительные уроки, бонусы].\n— [Ребёнку] Представляешь, ты приходишь на урок — и получаешь код-коины. А я от себя могу подарить тебе 100 код-коинов прямо сейчас, чтобы ты начал с хорошим настроением.\n— [Родителю] Это не оценки, это мотивация. Ребёнок учится не ради пятёрки, а ради интереса и результата.",
+      why:"Показать, что мотивация построена на интересе, а не на страхе оценки." },
+    { num:"25", title:"Получаем «да» от родителя и ребёнка (до цены)",
+      script:"— [Имя родителя], давайте сначала у вас: если не смотреть на цену — формат, программа, подход — вас всё устраивает? [ждём «да»]\n— [Ребёнку] А тебе, [имя], всё нравится? Ты хочешь так же, но ещё круче? [ждём «да»]\n— Отлично. Тогда мы понимаем: если дальше возникнут сомнения, они будут связаны только с ценой, а не с курсом. Это важно, чтобы мы честно понимали друг друга.",
+      why:"Отделить будущие сомнения. Родитель отвечает первым — его мнение решающее. Если оба сказали «да» — дальше любые возражения будут про цену, а не про продукт.",
+      objections:[
+        { q:"Надо подумать (до цены)",
+          a:"Возвращение к потребности: «Понимаю, что хочется всё взвесить. На уроке вы говорили, что для вас важно, чтобы [имя] [потребность родителя]. А сам [имя] сказал, что ему особенно понравилось [что зацепило ребёнка]. Давайте поддержим его интерес и запишем на обучение?»\n\nЕсли сомнение осталось — уточни: «А что именно мешает сейчас принять решение? Часто эта фраза означает, что что-то не устроило — давайте разбираться вместе: цена или качество?»" }
+      ] },
+    { num:"27", title:"Льготные условия в рамках вводного урока",
+      script:"— И вот что важно: сегодня, в рамках вводного урока, действуют льготные условия. Это не «акция навсегда» — это возможность для тех, кто присутствовал на вводном уроке и принял решение сейчас. Мы фиксируем эти условия именно для вас.\n— [Родителю] Расскажу, что входит.",
+      why:"Создать ограничение по времени и условиям, подтолкнуть к решению." },
+    { num:"28", title:"Что даётся в подарок с нашей льготой",
+      script:"— С нашей льготой вы получаете не только курс, но и подарки. [Перечисли, что именно: например, курс по английскому, дополнительные мастер-классы, доступ к сообществу и т.д.] Это то, что усиливает основную программу и делает обучение ещё более полным.\n— [Родителю] Это входит в стоимость, доплачивать не нужно.",
+      why:"Усилить ценность предложения." },
+    { num:"29", title:"Льготные цены + тариф «Оптимальный»",
+      script:"— Итак, льготные цены. Для ваших целей самый выгодный — тариф «Оптимальный». Он включает [что входит] и закрывает именно те задачи, которые мы с вами сформулировали: [цель ребёнка] и [цель родителя].\n— Его можно купить сразу или оформить образовательную рассрочку — без переплат. Это важно: вы платите частями, но стоимость не увеличивается.\n— [Родителю] Вам удобнее сразу или в рассрочку?",
+      why:"Назвать цену, сделать акцент на «Оптимальном» как самом выгодном под их цели, предложить рассрочку без переплат.",
+      objections:[
+        { q:"У вас дорого",
+          a:"Присоединение: Понял(а) Вас. Или: Понимаю, финансовый вопрос всегда актуален.\nУточнение: На какую сумму Вы рассчитывали? Что хотите получить за эту сумму? Мы соответствуем Вашим требованиям? Или: Вы же наверняка уже сравнивали цены на рынке, и если говорите, что «дорого», то с каким обучением сравниваете? Или: Вас не устраивает вся сумма или ежемесячный платёж?\nАргументация: Давайте я Вам расскажу, что входит в эту цену. Стоимость обучения складывается из:\n1. Экосистема школы, исходя из их потребностей (формат, преподы, дз, платформа, взаимодействие с ребёнком).\n2. Достижение цели ребёнка (кто ещё будет работать над целью и идти к ней).\n3. Ценность обучения в сфере айти (специалисты получают от 150т руб в месяц). Обучение — это отличная инвестиция в будущее вашего ребёнка.\nТеперь цена кажется Вам обоснованной?\nПризыв: Давайте тогда начнём обучение прямо сейчас." },
+        { q:"Мы думали, что обучение бесплатное",
+          a:"Присоединение: Услышал(а) Вас.\nУточнение: Скажите, пожалуйста, а какой результат хотите получить от обучения? Как считаете, сможете ли вы получить такие результаты от бесплатного образования?\nАргументация: Давайте я Вам расскажу, что входит в наше обучение, чтобы у Вас сложилось понимание, почему оно платное.\n1. Наша школа работает на результат, нам важно, чтобы ребёнок получил знания, которые сможет применить на практике.\n2. Мы отвечаем за качество обучения (формат, преподы, дз, платформа, взаимодействие с ребёнком).\n3. Ценность обучения в сфере айти (специалисты получают от 150т руб в месяц). Обучение — это отличная инвестиция в будущее вашего ребёнка.\nПризыв: Давайте начнём обучение и убедимся, что приняли верное решение." },
+        { q:"Не хочу иметь дело с банком",
+          a:"Присоединение: Понимаю Вас.\nУточнение: Скажите, пожалуйста, что именно Вас смущает в оплате через банк?\nАргументация: 1. Мы понимаем, почему клиент боится, поэтому мы делаем всё возможное, чтобы он не чувствовал на себе банковских обязательств.\n2. Рассрочка — это не риск, а возможность платить более маленьким комфортным платежом.\n3. Мы готовы к любым форс-мажорам, чтобы помочь клиенту, поэтому у нас есть возможность возврата средств за неиспользованные уроки.\nПризыв: Давайте я помогу Вам оформить рассрочку, чтобы мы скорее смогли увидеть результаты обучения." },
+        { q:"Хочу посоветоваться с другим родителем / подругой",
+          a:"Присоединение: Понимаю, важно услышать мнение человека, который уже прошёл этот путь.\nУточнение: А что именно вы хотите обсудить — опыт обучения, цену, нагрузку? Этот родитель уже занимался с ребёнком именно программированием или нейросетями — или просто даёт общие советы?\nАргументация: Смотрите, другой родитель не знает вашего ребёнка так, как знаете его вы, и не был на нашем уроке. Он будет советовать исходя из своего опыта и своей ситуации. А мы сегодня видели, как [имя] включился, какие цели вы сами сформулировали. Решение о будущем ребёнка всё равно принимаете вы — и лучше опираться на то, что вы увидели своими глазами. Плюс условия вводного урока действуют только сейчас: если отложить и посоветоваться, мы можем не успеть зафиксировать место и цену.\nПризыв: Давайте не будем терять такую возможность — зафиксируем место за [имя] и начнём?" }
+      ] },
+    { num:"30", title:"Подарочный курс №1 (в двух словах)",
+      script:"— И ещё один приятный момент: с льготой вы получаете подарочный курс. [Название/тема — уточни]. В двух словах: он даёт ребёнку [что даёт], и это то, что усиливает основную программу. Это не «дополнение для галочки», а реальный плюс к навыкам.\n— [Родителю] Он уже включён в льготные условия.",
+      why:"Ещё один бонус, который усиливает ценность." },
+    { num:"31", title:"Подарочный курс №2",
+      script:"— И есть ещё один подарочный курс — [название/тема — уточни]. Он про [что]. Это ещё один шаг к тому, чтобы ребёнок мог делать [что-то практическое]. Всё это входит в льготные условия.\n— [Родителю] Таким образом, вы получаете не один курс, а целую программу с бонусами.",
+      why:"Усилить предложение вторым бонусом." },
+    { num:"32", title:"Пропускаем", skip:true,
+      script:"— [Переходим к следующему.]",
+      why:"Пропуск по решению." },
+    { num:"33", title:"Что такое образовательная рассрочка",
+      script:"— Если вам удобнее платить частями — есть образовательная рассрочка. Это не кредит с процентами, а рассрочка через банки-партнёры. [Уточни: с какими банками сотрудничаете — например, Сбер, ТБанк и т.д.] Стоимость программы фиксируется, вы платите помесячно, без переплат. Подскажите, что именно вас смущает в таком варианте? Давайте разберёмся.",
+      why:"Коротко объяснить рассрочку, снять страх процентов, уточнить возражение.",
+      objections:[
+        { q:"Боюсь самого факта кредита",
+          a:"«Понимаю ваше сомнение, давайте разберёмся. Есть два типа кредитов — отрицательные и положительные.\nОтрицательные — это те, которые не несут ничего полезного в будущем. Например, телефон, телевизор или автомобиль. Автомобиль вы только выехали из салона, а он уже потерял 30% стоимости. Плюс его нужно обслуживать, ремонтировать, заправлять. Это кредит, который приносит только расходы.\nПоложительные — это то, что себя окупает. Инвестиция, которая приносит дивиденды. Например, кредит на бизнес или на образование. Ни один успешный предприниматель не обошёлся без кредитов или инвесторов.\nВажно понимать: рассрочка — это просто финансовый инструмент. Она не сопоставима с тем, что получит ваш ребёнок. Это не про «взять в долг», это про возможность принять решение сейчас, не откладывая. А дальше уже начинается главное — знания, навыки, будущее вашего ребёнка.\nСкажите, вы получали высшее или среднее специальное образование? Если да, то наверняка помните приёмную комиссию. Туда мы несём все грамоты, дипломы, медали, сертификаты — всё, что может дать преимущество. Каждая дополнительная строка в портфолио работает на поступление.\nТеперь представьте, пришло время поступать на бюджет. Два школьника с одинаковыми баллами ЕГЭ. У одного только школьная программа, у второго — дополнительное образование по программированию, реальный опыт в разработке, портфолио работ. Как думаете, кому отдадут предпочтение на вакантное место? Если кажется, что это ещё далеко — до 17 лет мозг ребёнка впитывает всё очень активно. Лучше заполнить его правильными знаниями сейчас.\nПоэтому предлагаю не откладывать. Рассрочка здесь — просто удобный шаг, чтобы начать»." },
+        { q:"Боюсь процентов",
+          a:"«Многие слышат слово «рассрочка» и сразу думают, что это какой-то скрытый кредит, где в итоге придётся переплачивать. На самом деле здесь принципиально другая механика.\nЯ понимаю, почему возникает этот страх. Давайте разберёмся на примере, как это работает с бухгалтерской точки зрения.\nПредставьте, что сумма договорённости 100 000 рублей. В случае с обычным кредитом банк начислил бы свои проценты, например 20%, и вы в итоге заплатили бы 120 000. В случае с рассрочкой мы делаем для вас скидку на сумму всех банковских процентов. Но важно понимать: банк всё равно забирает свою часть. Из 100 000 школа получает примерно 80%, остальное уходит банку за обслуживание.\nПочему мы на это идём? Потому что рассрочка позволяет нам автоматизировать процессы. У нас прямо сейчас 5000 учеников. Представьте, сколько бухгалтеров и сотрудников нужно было бы нанять, чтобы вручную обрабатывать платежи каждого, отслеживать оплаты, напоминать, выставлять счета, если бы не было рассрочки и автоматизированной системы. Все эти расходы легли бы на вас как на клиента, и курс стоил бы гораздо дороже.\nРассрочка выгодна и вам, и школе. Вы не переплачиваете и платите ровно ту сумму, о которой мы договорились на пробном уроке. Ни копейкой больше. А мы за счёт автоматизации и партнёрства с банками можем держать стоимость курса доступной»." },
+        { q:"Смущает срок 36 месяцев",
+          a:"«Я слышу этот вопрос часто. И понимаю, о чём вы думаете: а если ребёнок бросит, а я останусь с обязательствами? Давайте разберёмся по порядку.\nСначала про выгоду. Рассрочка на 36 месяцев работает по принципу оптовой скидки. Вы как клиент получаете более выгодные условия, потому что берёте длительный курс. Вы фиксируете стоимость на три года вперёд и защищаете себя от инфляции.\nСейчас всё дорожает, это не секрет. Представьте, что вы платите помесячно. Сегодня занятие стоит 7500 в месяц. Через полгода вам говорят — теперь 8000. Ещё через полгода — 8500. Согласитесь, неприятно. Рассрочка полностью снимает этот вопрос. Цена заморожена на три года, вы платите ровно столько, сколько договорились сегодня. И при этом платёж остаётся единым и комфортным на протяжении всего срока, вы каждый месяц вносите одну и ту же сумму без сюрпризов.\nТеперь про главный страх. Я понимаю, что когда речь идёт о длительном сроке, возникает вопрос: а что, если ребёнок потеряет интерес? У нас программа построена так, чтобы этого не произошло.\nМы используем игровую механику. 80% занятий — это практика. Дети не сидят над скучной теорией, они сразу начинают создавать. Сложность нарастает гармонично — как в хорошей игре. Если начать игру с суперсложных непроходимых уровней, интерес пропадёт сразу. А если всегда будет слишком легко, то интерес тоже быстро угаснет. Наша программа чётко выстроена от лёгкого к сложному, с постоянным чувством прогресса. Ребёнок видит, как у него получается, как растёт его уровень, и это само по себе удерживает интерес.\nНаша задача на ближайшие три года — поддерживать этот интерес, давать ребёнку новые вызовы и закреплять успех. Мы не просто даём знания, мы выстраиваем системное обучение, которое ребёнок проходит с удовольствием.\nПриведу личный пример. Когда я поступал в университет, первый год обучения стоил 80 000 рублей. Был образовательный кредит под 4%. Мне не захотелось переплачивать эти 4%, и я оплатил только первый год. А дальше цена выросла: второй год — 98 000, третий — 116 000, четвёртый — 129 000, пятый — 136 000. Посчитайте, сколько я переплатил, пытаясь сэкономить в моменте. А у вас переплат нет, цена зафиксирована на три года, и вы защищены от роста цен.\nПочему именно 36 месяцев? Программа рассчитана на этот срок, она рекомендована Сколково и министерством образования. Это сделано для того, чтобы ребёнок охватил несколько сфер IT, получил базу и выстроил фундамент. Три года — это достаточное время, чтобы знания действительно стали навыками.\nЕсли после всех трёх блоков вы всё ещё сомневаетесь: я вижу, что для вас важно подойти к этому вопросу внимательно. Это правильно. Но давайте честно: рассрочка — это просто способ оплаты, который никак не влияет на главное. Главное — это результат вашего ребёнка. Если мы сейчас начнём, через три года у него будет и база, и портфолио, и уверенность. А способ оплаты останется просто способом оплаты. Давайте зафиксируем за ребёнком место и начнём?»" }
+      ] },
+    { num:"34", title:"Что ждёт ребёнка после оплаты",
+      script:"— После оплаты ребёнка ждёт: [перечисли коротко — доступ к платформе, расписание, первый урок, знакомство с куратором, чат группы, код-коины и т.д.]. Мы не оставляем его один на один — он сразу попадает в экосистему школы, где его поддерживают и помогают.\n— [Родителю] Вы всегда будете видеть прогресс и сможете задать вопросы.",
+      why:"Снять страх «а что дальше?» и показать, что всё организовано." }
+  ];
+
+  /* ---------- СОСТОЯНИЕ ---------- */
+  var current = 0;
+  var savedDone = store.get('kv_done', []);
+  var done = new Set(Array.isArray(savedDone) ? savedDone : []);
+  var overrides = store.get('kv_overrides', {}) || {};
+  var names = store.get('kv_names', {}) || {};
+  var notesObj = store.get('kv_notes_obj', {}) || {};
+  if(!Object.keys(notesObj).length){
+    var oldNotes = store.get('kv_notes', '');
+    if(oldNotes) notesObj.details = oldNotes;
+  }
+  var notesFields = [
+    { id:'noteGoalChild',  key:'goalChild' },
+    { id:'noteGoalParent', key:'goalParent' },
+    { id:'notePains',      key:'pains' },
+    { id:'noteHooks',      key:'hooks' },
+    { id:'noteDetails',    key:'details' }
+  ];
+
+  var childInput = document.getElementById('childName');
+  var parentInput = document.getElementById('parentName');
+  childInput.value = names.child || '';
+  parentInput.value = names.parent || '';
+
+  notesFields.forEach(function(f){
+    var el = document.getElementById(f.id);
+    if(el) el.value = notesObj[f.key] || '';
+  });
+
+  var navList = document.getElementById('navList');
+  var card = document.getElementById('card');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var countEl = document.getElementById('count');
+  var barEl = document.getElementById('bar');
+
+  function getChild(){ return childInput.value.trim(); }
+  function getParent(){ return parentInput.value.trim(); }
+
+  function applyNames(text){
+    var t = text || '';
+    var c = getChild();
+    var p = getParent();
+    if(c){
+      t = t.replace(/\[имя\]/g, c)
+           .replace(/\[Имя\]/g, c)
+           .replace(/\[имя ребёнка\]/g, c)
+           .replace(/\[Имя ребёнка\]/g, c)
+           .replace(/\[имя ребенка\]/g, c)
+           .replace(/\[Имя ребенка\]/g, c);
+    }
+    if(p){
+      t = t.replace(/\[Имя родителя\]/g, p)
+           .replace(/\[имя родителя\]/g, p)
+           .replace(/\[родитель\]/g, p)
+           .replace(/\[Родитель\]/g, p);
+    }
+    return t;
+  }
+
+  function stripNames(text){
+    var t = text || '';
+    var c = getChild();
+    var p = getParent();
+    if(c) t = t.split(c).join('[имя]');
+    if(p) t = t.split(p).join('[Имя родителя]');
+    return t;
+  }
+
+  function debounce(fn, ms){
+    var t;
+    return function(){
+      var args = arguments, ctx = this;
+      clearTimeout(t);
+      t = setTimeout(function(){ fn.apply(ctx, args); }, ms);
+    };
+  }
+
+  function renderNav(){
+    navList.innerHTML = '';
+    data.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.textContent = s.num;
+      b.title = s.title;
+      if(i === current) b.classList.add('active');
+      if(done.has(i)) b.classList.add('done');
+      if(s.objections && s.objections.length) b.classList.add('has-obj');
+      if(s.skip) b.classList.add('is-skip');
+      b.addEventListener('click', function(){ goTo(i); });
+      navList.appendChild(b);
+    });
+  }
+
+  function hasOverride(role, objIdx){
+    var ov = overrides[current] || {};
+    if(role === 'script') return ov.script !== undefined;
+    if(role === 'why') return ov.why !== undefined;
+    if(role === 'objq') return !!(ov.objections && ov.objections[objIdx] && ov.objections[objIdx].q !== undefined);
+    if(role === 'obja') return !!(ov.objections && ov.objections[objIdx] && ov.objections[objIdx].a !== undefined);
+    return false;
+  }
+
+  function updateResetButton(wrap, role, objIdx){
+    var btn = wrap.querySelector('.edit-reset');
+    if(btn) btn.style.display = hasOverride(role, objIdx) ? 'flex' : 'none';
+  }
+
+  function resetOverride(role, objIdx){
+    var ov = overrides[current] || {};
+    if(role === 'script'){
+      delete ov.script;
+    } else if(role === 'why'){
+      delete ov.why;
+    } else if(role === 'objq'){
+      if(ov.objections && ov.objections[objIdx]){
+        delete ov.objections[objIdx].q;
+        if(Object.keys(ov.objections[objIdx]).length === 0) delete ov.objections[objIdx];
+        if(Object.keys(ov.objections).length === 0) delete ov.objections;
+      }
+    } else if(role === 'obja'){
+      if(ov.objections && ov.objections[objIdx]){
+        delete ov.objections[objIdx].a;
+        if(Object.keys(ov.objections[objIdx]).length === 0) delete ov.objections[objIdx];
+        if(Object.keys(ov.objections).length === 0) delete ov.objections;
+      }
+    }
+    if(Object.keys(ov).length === 0) delete overrides[current];
+    store.set('kv_overrides', overrides);
+  }
+
+  function makeEditable(role, text, objIdx, extraClass){
+    var wrap = document.createElement('div');
+    wrap.className = 'editable-wrap';
+    var el = document.createElement('div');
+    el.className = 'editable ' + (extraClass || '');
+    el.contentEditable = 'true';
+    el.dataset.role = role;
+    if(objIdx !== undefined) el.dataset.objidx = objIdx;
+    el.textContent = applyNames(text);
+
+    var resetBtn = document.createElement('button');
+    resetBtn.className = 'edit-reset';
+    resetBtn.type = 'button';
+    resetBtn.textContent = '↺';
+    resetBtn.title = 'Сбросить правку этого блока';
+    resetBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      resetOverride(role, objIdx);
+      renderCard();
+      renderObjList();
+    });
+    wrap.appendChild(resetBtn);
+
+    el.addEventListener('input', debounce(function(){
+      saveOverride(role, el.innerText, objIdx);
+      updateResetButton(wrap, role, objIdx);
+    }, 400));
+    wrap.appendChild(el);
+
+    var hint = document.createElement('span');
+    hint.className = 'edit-hint';
+    hint.textContent = '✎';
+    wrap.appendChild(hint);
+
+    updateResetButton(wrap, role, objIdx);
+    return wrap;
+  }
+
+  function saveOverride(role, text, objIdx){
+    overrides[current] = overrides[current] || {};
+    var clean = stripNames(text);
+    if(role === 'script') overrides[current].script = clean;
+    else if(role === 'why') overrides[current].why = clean;
+    else if(role === 'objq' || role === 'obja'){
+      overrides[current].objections = overrides[current].objections || {};
+      overrides[current].objections[objIdx] = overrides[current].objections[objIdx] || {};
+      if(role === 'objq') overrides[current].objections[objIdx].q = clean;
+      else overrides[current].objections[objIdx].a = clean;
+      renderObjList();
+    }
+    store.set('kv_overrides', overrides);
+  }
+
+  function renderCard(){
+    var s = data[current];
+    var ov = overrides[current] || {};
+    card.innerHTML = '';
+    card.classList.toggle('is-skip', !!s.skip);
+
+    var head = document.createElement('div');
+    head.className = 'card-head';
+    var num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = s.num;
+    var title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = s.title;
+    if(s.skip){
+      var tag = document.createElement('span');
+      tag.className = 'tag skip';
+      tag.textContent = 'пропуск';
+      title.appendChild(tag);
+    }
+    head.appendChild(num);
+    head.appendChild(title);
+    card.appendChild(head);
+
+    var rawScript = ov.script !== undefined ? ov.script : s.script;
+    card.appendChild(makeEditable('script', rawScript));
+
+    var whyRow = document.createElement('div');
+    whyRow.className = 'why-line';
+    var whyLabel = document.createElement('b');
+    whyLabel.textContent = 'Зачем: ';
+    whyRow.appendChild(whyLabel);
+    card.appendChild(whyRow);
+
+    var rawWhy = ov.why !== undefined ? ov.why : s.why;
+    card.appendChild(makeEditable('why', rawWhy, undefined, 'editable-why'));
+
+    if(s.note){
+      var note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = s.note;
+      card.appendChild(note);
+    }
+
+    if(s.objections && s.objections.length){
+      var objWrap = document.createElement('div');
+      objWrap.className = 'objections';
+      var objTitle = document.createElement('div');
+      objTitle.className = 'objections-title';
+      objTitle.textContent = '⚠ Возможные возражения ';
+      var badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = s.objections.length;
+      objTitle.appendChild(badge);
+      objWrap.appendChild(objTitle);
+
+      s.objections.forEach(function(o, idx){
+        var ovObj = (ov.objections && ov.objections[idx]) || {};
+        var item = document.createElement('div');
+        item.className = 'obj-item';
+        item.dataset.objidx = idx;
+
+        var rawQ = ovObj.q !== undefined ? ovObj.q : o.q;
+        item.appendChild(makeEditable('objq', rawQ, idx, 'editable-q'));
+
+        var rawA = ovObj.a !== undefined ? ovObj.a : o.a;
+        item.appendChild(makeEditable('obja', rawA, idx, 'editable-a'));
+
+        objWrap.appendChild(item);
+      });
+      card.appendChild(objWrap);
+    }
+
+    var label = document.createElement('label');
+    label.className = 'check';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = done.has(current);
+    cb.addEventListener('change', function(){
+      if(cb.checked) done.add(current); else done.delete(current);
+      store.set('kv_done', Array.from(done));
+      updateProgress();
+      renderNav();
+    });
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(' Этап пройден'));
+    card.appendChild(label);
+
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === data.length - 1;
+    updateProgress();
+    renderNav();
+  }
+
+  function updateProgress(){
+    var total = data.length;
+    var n = done.size;
+    countEl.textContent = n + ' / ' + total;
+    barEl.style.width = (total ? (n/total*100) : 0) + '%';
+  }
+
+  function goTo(i){
+    if(i < 0 || i >= data.length) return;
+    current = i;
+    renderCard();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  prevBtn.addEventListener('click', function(){ goTo(current-1); });
+  nextBtn.addEventListener('click', function(){ goTo(current+1); });
+  document.getElementById('firstBtn').addEventListener('click', function(){ goTo(0); });
+  document.getElementById('lastBtn').addEventListener('click', function(){ goTo(data.length-1); });
+
+  var onNameChange = debounce(function(){
+    names.child = childInput.value.trim();
+    names.parent = parentInput.value.trim();
+    store.set('kv_names', names);
+    renderCard();
+    renderObjList();
+  }, 350);
+
+  childInput.addEventListener('input', onNameChange);
+  parentInput.addEventListener('input', onNameChange);
+
+  notesFields.forEach(function(f){
+    var el = document.getElementById(f.id);
+    if(!el) return;
+    el.addEventListener('input', debounce(function(){
+      notesObj[f.key] = el.value;
+      store.set('kv_notes_obj', notesObj);
+    }, 300));
+  });
+
+  document.getElementById('resetProgress').addEventListener('click', function(){
+    if(confirm('Сбросить прогресс?')){
+      done.clear();
+      store.set('kv_done', []);
+      renderCard();
+    }
+  });
+
+  document.getElementById('resetEdits').addEventListener('click', function(){
+    if(confirm('Сбросить ВСЕ правки текста и вернуть исходный скрипт?')){
+      overrides = {};
+      store.set('kv_overrides', {});
+      renderCard();
+      renderObjList();
+    }
+  });
+
+  /* ---------- ПАНЕЛЬ «ВСЕ ВОЗРАЖЕНИЯ» ---------- */
+  var objChips = document.getElementById('objChips');
+  var objCount = document.getElementById('objCount');
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(m){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+  }
+
+  function renderObjList(){
+    objChips.innerHTML = '';
+    var total = 0;
+    var html = '';
+
+    data.forEach(function(s, idx){
+      if(!s.objections || !s.objections.length) return;
+      var ov = overrides[idx] || {};
+      var objOv = ov.objections || {};
+      s.objections.forEach(function(o, oIdx){
+        var ovObj = objOv[oIdx] || {};
+        var qText = ovObj.q !== undefined ? ovObj.q : o.q;
+        var aText = ovObj.a !== undefined ? ovObj.a : o.a;
+        var appliedQ = applyNames(qText);
+        var appliedA = applyNames(aText);
+        html += '<div class="obj-chip-wrap" data-key="' + idx + '-' + oIdx + '">' +
+          '<button class="obj-chip" type="button" title="' + escapeHtml(appliedQ) + '">' +
+            '<span class="obj-chip-q">' + escapeHtml(appliedQ) + '</span>' +
+            '<span class="obj-chip-slide">Слайд ' + escapeHtml(s.num) + '</span>' +
+          '</button>' +
+          '<div class="obj-chip-panel">' +
+            '<div class="obj-chip-a">' + escapeHtml(appliedA) + '</div>' +
+            '<button class="obj-chip-go" type="button">Перейти на слайд ' + escapeHtml(s.num) + ' →</button>' +
+          '</div>' +
+        '</div>';
+        total++;
+      });
+    });
+
+    if(!total){
+      objChips.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:8px 4px;">Возражений пока нет</div>';
+      objCount.textContent = '0';
+      return;
+    }
+
+    objChips.innerHTML = html;
+    objCount.textContent = total;
+
+    objChips.querySelectorAll('.obj-chip-wrap').forEach(function(wrap){
+      var key = wrap.dataset.key;
+      var parts = key.split('-');
+      var slideIdx = parseInt(parts[0], 10);
+      var objIdx = parseInt(parts[1], 10);
+
+      var chip = wrap.querySelector('.obj-chip');
+      chip.addEventListener('click', function(){
+        wrap.classList.toggle('open');
+      });
+
+      var goBtn = wrap.querySelector('.obj-chip-go');
+      goBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        goTo(slideIdx);
+        setTimeout(function(){
+          var items = card.querySelectorAll('.obj-item');
+          var target = items[objIdx];
+          if(target){
+            target.scrollIntoView({behavior:'smooth', block:'center'});
+            target.classList.add('obj-highlight');
+            setTimeout(function(){
+              target.classList.remove('obj-highlight');
+            }, 1800);
+          }
+        }, 400);
+        wrap.classList.remove('open');
+      });
+    });
+  }
+
+  renderCard();
+  renderObjList();
+} catch (e) {
+  var box = document.getElementById('errorBox');
+  if(box){
+    box.innerHTML = '<div class="error-box">Ошибка при запуске скрипта: ' + e.message + '</div>';
+  }
+}
+</script>
+</body>
+</html>
